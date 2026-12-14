@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קליניקה - אב-טיפוס לרופא</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1b2333; --muted:#6b7487; --border:#e3e7ef;
+    --navy:#1d2a44; --blue:#2f6fe0; --blue-soft:#e8f0fd; --green:#1f9d63; --green-soft:#e6f6ee;
+    --orange:#e08a1e; --orange-soft:#fdf2e3; --purple:#7a4fd6; --purple-soft:#f0eafc; --red:#d64545;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Rubik","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:84px}
+  header{background:var(--navy);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:5}
+  header .brand{font-weight:700;font-size:18px}
+  header .sub{font-size:12px;opacity:.75;margin-top:2px}
+  .demo-badge{display:inline-block;background:#ffd666;color:#3a2a00;font-size:11px;padding:2px 8px;border-radius:10px;margin-inline-start:8px;vertical-align:middle}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  h2{font-size:17px;margin:18px 4px 8px}
+  h3{font-size:15px;margin:0 0 8px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .muted{color:var(--muted);font-size:13px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .between{justify-content:space-between}
+  button{font-family:inherit;font-size:14px;cursor:pointer;border-radius:10px;border:1px solid var(--border);background:#fff;padding:8px 12px;color:var(--ink)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.green{background:var(--green);border-color:var(--green);color:#fff}
+  button.rec{background:var(--red);border-color:var(--red);color:#fff}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.5;cursor:default}
+  input,select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+  textarea{min-height:80px;resize:vertical;line-height:1.5}
+  label.lbl{display:block;font-size:12px;color:var(--muted);margin:10px 2px 4px}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;background:var(--blue-soft);color:var(--blue)}
+  .pill.green{background:var(--green-soft);color:var(--green)}
+  .pill.orange{background:var(--orange-soft);color:var(--orange)}
+  .pill.purple{background:var(--purple-soft);color:var(--purple)}
+  .pill.gray{background:#eef0f4;color:var(--muted)}
+  .list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .list-item:last-child{border-bottom:none}
+  .list-item .name{font-weight:600}
+  .clickable{cursor:pointer}
+  .task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border)}
+  .task:last-child{border-bottom:none}
+  .task input{width:auto;transform:scale(1.2)}
+  .task.done span{text-decoration:line-through;color:var(--muted)}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+  nav button{border:none;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);padding:4px 6px;gap:2px}
+  nav button .ic{font-size:20px}
+  nav button.active{color:var(--blue);font-weight:600}
+  .scribe{border:2px solid var(--blue-soft)}
+  .live{background:#fafbfd;border:1px dashed var(--border);border-radius:10px;padding:10px;min-height:56px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+  .live .interim{color:var(--muted)}
+  .recdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s infinite;margin-inline-end:6px}
+  @keyframes blink{50%{opacity:.2}}
+  .summary-box{background:var(--green-soft);border-radius:10px;padding:10px;margin-top:10px}
+  .rx-option{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:#fff}
+  .rx-option input[type=checkbox]{width:auto;margin-top:4px;transform:scale(1.2)}
+  .rx-option .dose{margin-top:6px}
+  .note{font-size:12px;color:var(--muted);background:#f7f8fb;border-radius:8px;padding:8px 10px;margin-top:8px}
+  .day-head{font-weight:700;margin:14px 4px 6px;font-size:14px}
+  .ev{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;margin-bottom:6px;border-inline-start:5px solid var(--blue);background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);border-inline-end:1px solid var(--border)}
+  .ev.clinic{border-inline-start-color:var(--blue)}
+  .ev.kupa{border-inline-start-color:var(--green)}
+  .ev.hosp{border-inline-start-color:var(--purple)}
+  .ev .time{font-weight:600;min-width:92px;font-size:13px}
+  .ev.conflict{background:#fff4f4}
+  .legend span{margin-inline-end:10px;font-size:12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+  .visit{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px}
+  .visit .head{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+  .visit .sec{font-size:13px;margin-top:4px;white-space:pre-wrap}
+  .visit .sec b{color:var(--muted);font-weight:600}
+  .wa{background:#e9fbe9;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:14px;line-height:1.5}
+  .hidden{display:none}
+  .back{margin-bottom:10px}
+  .series{display:flex;gap:6px;margin-top:6px}
+  .series span{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid var(--border);color:var(--muted)}
+  .series span.done{background:var(--blue);border-color:var(--blue);color:#fff}
+  .toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">הקליניקה של ד״ר דמו <span class="demo-badge">אב-טיפוס · נתונים מומצאים</span></div>
+  <div class="sub" id="todayLabel"></div>
+</header>
+
+<main>
+  <!-- ===== היום ===== -->
+  <section id="view-today"></section>
+  <!-- ===== מטופלים ===== -->
+  <section id="view-patients" class="hidden"></section>
+  <!-- ===== ביקור ===== -->
+  <section id="view-visit" class="hidden"></section>
+  <!-- ===== יומן ===== -->
+  <section id="view-calendar" class="hidden"></section>
+  <!-- ===== הגדרות ===== -->
+  <section id="view-settings" class="hidden"></section>
+</main>
+
+<nav>
+  <button data-view="today" class="active"><span class="ic">🏥</span>היום</button>
+  <button data-view="patients"><span class="ic">👥</span>מטופלים</button>
+  <button data-view="calendar"><span class="ic">📅</span>יומן מאוחד</button>
+  <button data-view="settings"><span class="ic">⚙️</span>הגדרות</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   אב-טיפוס להמחשה בלבד. כל הנתונים מומצאים.
+   הסיכום "החכם" כאן הוא כללי מילות-מפתח פשוטים, כדי להמחיש את החוויה.
+   במוצר האמיתי: תמלול + מודל AI בשרת, באישור המטופל, והרופא מאשר הכל.
+   ========================================================= */
+
+// ---------- עזרים ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = sel => document.querySelector(sel);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const HE_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const fmt = s => { const [y, m, d] = s.split('-'); return d + '.' + m + '.' + y; };
+const dayName = s => { const [y, m, d] = s.split('-').map(Number); return 'יום ' + HE_DAYS[new Date(y, m - 1, d).getDay()]; };
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+const TODAY = new Date();
+const T = iso(TODAY);
+$('#todayLabel').textContent = dayName(T) + ', ' + fmt(T);
+
+// ---------- נתוני דמו ----------
+const STORE_KEY = 'clinic-proto-v1';
+function seed(){
+  return {
+    settings: {
+      clinicName: 'הקליניקה של ד״ר דמו',
+      specialty: 'רפואת עיניים',
+      seriesLength: 3,
+      payLink: 'https://pay.example/clinic',
+      beforeTemplate: ['לוודא זכאות כללית מושלם / ביטוחים', 'לשלוח לינק תשלום לכל טיפול', 'לוודא שיש מרשמים לטיפולים', 'לאשר הגעה עם המטופלים'],
+      afterTemplate: ['לשלוח חשבוניות', 'לשלוח סיכומי ביקור', 'לקבוע ניתוחים / הפניות לפי ההערות', 'לקבוע ביקורי המשך']
+    },
+    patients: [
+      { id: 'p1', name: 'רונית אלון', phone: '050-0000001', hmo: 'כללית', insurance: 'מושלם', notes: 'רגישות לפניצילין', visits: [
+        { id: uid(), date: iso(addDays(TODAY, -21)), type: 'טיפול', complaint: 'יובש וצריבה בשתי העיניים, בעיקר בערב, כשנה.', findings: 'בלוטות מייבום חסומות, TBUT 5 שניות.', diagnosis: 'MGD / עין יבשה', recs: 'טיפול IPL ראשון בסדרה. דמעות מלאכותיות 4 פעמים ביום. ביקורת בעוד 3 שבועות.', rx: ['דמעות מלאכותיות - טיפה 4 פעמים ביום'] }
+      ]},
+      { id: 'p2', name: 'משה ברק', phone: '050-0000002', hmo: 'מכבי', insurance: '', notes: '', visits: [] },
+      { id: 'p3', name: 'דנה שגיא', phone: '050-0000003', hmo: 'כללית', insurance: 'ביטוח פרטי', notes: 'עובדת מול מחשב', visits: [
+        { id: uid(), date: iso(addDays(TODAY, -60)), type: 'בדיקה', complaint: 'עייפות עיניים מול מסך.', findings: 'תקין, יובש קל.', diagnosis: 'יובש קל', recs: 'הפסקות מהמסך, דמעות מלאכותיות לפי הצורך.', rx: [] }
+      ]},
+      { id: 'p4', name: 'יוסי לוינסון', phone: '050-0000004', hmo: 'לאומית', insurance: '', notes: '', visits: [] }
+    ],
+    appointments: [
+      { id: 'a1', patientId: 'p1', date: T, time: '09:30', type: 'טיפול', price: 950, paid: true },
+      { id: 'a2', patientId: 'p2', date: T, time: '10:15', type: 'בדיקה', price: 450, paid: false },
+      { id: 'a3', patientId: 'p3', date: T, time: '11:00', type: 'טיפול', price: 950, paid: false },
+      { id: 'a4', patientId: 'p4', date: iso(addDays(TODAY, 3)), time: '17:00', type: 'בדיקה', price: 450, paid: false }
+    ],
+    external: [ // משמרות ממקומות עבודה אחרים - רק "תפוס", בלי פרטי מטופלים
+      { id: 'e1', source: 'kupa', label: 'מרפאת קופה - רמת גן', date: iso(addDays(TODAY, 1)), from: '08:00', to: '13:00' },
+      { id: 'e2', source: 'hosp', label: 'בית חולים - מרפאת עיניים', date: iso(addDays(TODAY, 2)), from: '07:30', to: '15:00' },
+      { id: 'e3', source: 'kupa', label: 'מרפאת קופה - רמת גן', date: iso(addDays(TODAY, 3)), from: '15:00', to: '19:00' },
+      { id: 'e4', source: 'hosp', label: 'תורנות בית חולים', date: iso(addDays(TODAY, 5)), from: '08:00', to: '20:00' }
+    ],
+    dayTasks: {}, // לפי תאריך: {before:[{t,done}], after:[...]}
+    requests: [ { id: uid(), text: 'להוסיף שדה "לחץ תוך עיני" בכל ביקור', status: 'בוצע' } ]
+  };
+}
+let DATA;
+try { DATA = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch(e){ DATA = seed(); }
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); } catch(e){} }
+const P = id => DATA.patients.find(p => p.id === id);
+
+// ---------- ניווט ----------
+let currentView = 'today';
+function show(view){
+  currentView = view;
+  ['today','patients','visit','calendar','settings'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'visit' && b.dataset.view === 'patients')));
+  ({today: renderToday, patients: renderPatients, calendar: renderCalendar, settings: renderSettings, visit: () => {}})[view]();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { stopAllRec(); show(b.dataset.view); }));
+
+// ================== היום: יום מרפאה ==================
+function dayTasks(date){
+  if (!DATA.dayTasks[date]) {
+    DATA.dayTasks[date] = {
+      before: DATA.settings.beforeTemplate.map(t => ({ t, done: false })),
+      after: DATA.settings.afterTemplate.map(t => ({ t, done: false }))
+    };
+  }
+  return DATA.dayTasks[date];
+}
+function seriesInfo(p){
+  const n = p.visits.filter(v => v.type === 'טיפול').length;
+  return { done: n, total: DATA.settings.seriesLength };
+}
+function renderToday(){
+  const el = $('#view-today');
+  const appts = DATA.appointments.filter(a => a.date === T).sort((a, b) => a.time.localeCompare(b.time));
+  const tasks = dayTasks(T);
+  const ext = DATA.external.filter(e => e.date === T);
+  const taskHtml = (arr, key) => arr.map((x, i) => `<div class="task ${x.done ? 'done' : ''}"><input type="checkbox" data-k="${key}" data-i="${i}" ${x.done ? 'checked' : ''}><span>${esc(x.t)}</span></div>`).join('');
+  const doneCount = arr => arr.filter(x => x.done).length;
+  el.innerHTML = `
+    <h2>יום מרפאה · ${dayName(T)}</h2>
+    ${ext.length ? `<div class="card"><span class="pill purple">היום גם</span> ${ext.map(e => esc(e.label) + ' ' + e.from + '-' + e.to).join(' · ')}</div>` : ''}
+    <div class="card">
+      <div class="row between"><h3>✅ לפני המרפאה</h3><span class="pill ${doneCount(tasks.before) === tasks.before.length ? 'green' : 'orange'}">${doneCount(tasks.before)}/${tasks.before.length}</span></div>
+      ${taskHtml(tasks.before, 'before')}
+    </div>
+    <div class="card">
+      <h3>🗓 התורים היום (${appts.length})</h3>
+      ${appts.length ? appts.map(a => { const p = P(a.patientId); const s = seriesInfo(p); return `
+        <div class="list-item">
+          <div class="clickable" data-open="${p.id}">
+            <div class="name">${a.time} · ${esc(p.name)}</div>
+            <div class="muted">${esc(a.type)}${a.type === 'טיפול' ? ' ' + (s.done + 1) + ' מתוך ' + s.total : ''} · ${esc(p.hmo)}${p.insurance ? ' · ' + esc(p.insurance) : ''}</div>
+          </div>
+          <div class="row">
+            <span class="pill ${a.paid ? 'green' : 'orange'}">${a.paid ? 'שולם' : 'טרם שולם'}</span>
+            <button class="primary" data-visit="${p.id}" data-appt="${a.id}">🎙 ביקור</button>
+          </div>
+        </div>`; }).join('') : '<div class="muted">אין תורים היום</div>'}
+    </div>
+    <div class="card">
+      <div class="row between"><h3>📋 אחרי המרפאה</h3><span class="pill ${doneCount(tasks.after) === tasks.after.length ? 'green' : 'gray'}">${doneCount(tasks.after)}/${tasks.after.length}</span></div>
+      ${taskHtml(tasks.after, 'after')}
+    </div>
+    <div class="card">
+      <h3>💬 הודעות שמוכנות לשליחה</h3>
+      ${appts.filter(a => !a.paid).map(a => { const p = P(a.patientId); return `<div class="list-item"><div><div class="name">${esc(p.name)}</div><div class="muted">לינק תשלום לפני ה${esc(a.type)}</div></div><button data-wa="${a.id}">וואטסאפ</button></div>`; }).join('') || '<div class="muted">כל התורים של היום שולמו</div>'}
+    </div>`;
+  el.querySelectorAll('.task input').forEach(cb => cb.addEventListener('change', () => {
+    tasks[cb.dataset.k][+cb.dataset.i].done = cb.checked; save(); renderToday();
+  }));
+  el.querySelectorAll('[data-open]').forEach(x => x.addEventListener('click', () => openPatient(x.dataset.open)));
+  el.querySelectorAll('[data-visit]').forEach(b => b.addEventListener('click', () => openVisit(b.dataset.visit, b.dataset.appt)));
+  el.querySelectorAll('[data-wa]').forEach(b => b.addEventListener('click', () => {
+    const a = DATA.appointments.find(x => x.id === b.dataset.wa); const p = P(a.patientId);
+    const msg = 'שלום ' + p.name.split(' ')[0] + ',\nמצורף לינק לתשלום ה' + a.type + ' היום בשעה ' + a.time + ':\n' + DATA.settings.payLink + '\nתודה,\n' + DATA.settings.clinicName;
+    openWhatsApp(p.phone, msg);
+  }));
+}
+function openWhatsApp(phone, msg){
+  let d = String(phone || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1);
+  window.open('https://api.whatsapp.com/send?' + (d ? 'phone=' + d + '&' : '') + 'text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ================== מטופלים ==================
+let openPatientId = null;
+function renderPatients(){
+  const el = $('#view-patients');
+  if (openPatientId) { renderPatientCard(el, P(openPatientId)); return; }
+  el.innerHTML = `
+    <h2>מטופלים</h2>
+    <div class="card"><input id="pSearch" placeholder="חיפוש לפי שם או טלפון"></div>
+    <div class="card" id="pList"></div>
+    <div class="card">
+      <h3>מטופל חדש</h3>
+      <div class="row"><input id="npName" placeholder="שם מלא" style="flex:2"><input id="npPhone" placeholder="טלפון" style="flex:1"></div>
+      <div class="row" style="margin-top:8px"><select id="npHmo" style="flex:1"><option>כללית</option><option>מכבי</option><option>מאוחדת</option><option>לאומית</option></select><button class="primary" id="npAdd">הוספה</button></div>
+    </div>`;
+  const drawList = q => {
+    const list = DATA.patients.filter(p => !q || p.name.includes(q) || p.phone.includes(q));
+    $('#pList').innerHTML = list.map(p => { const s = seriesInfo(p); return `
+      <div class="list-item clickable" data-id="${p.id}">
+        <div><div class="name">${esc(p.name)}</div><div class="muted">${esc(p.phone)} · ${esc(p.hmo)}</div></div>
+        <span class="pill">${s.done ? 'טיפול ' + s.done + '/' + s.total : (p.visits.length ? p.visits.length + ' ביקורים' : 'חדש')}</span>
+      </div>`; }).join('') || '<div class="muted">לא נמצאו מטופלים</div>';
+    $('#pList').querySelectorAll('[data-id]').forEach(x => x.addEventListener('click', () => openPatient(x.dataset.id)));
+  };
+  drawList('');
+  $('#pSearch').addEventListener('input', e => drawList(e.target.value.trim()));
+  $('#npAdd').addEventListener('click', () => {
+    const name = $('#npName').value.trim(); if (!name) return;
+    DATA.patients.push({ id: uid(), name, phone: $('#npPhone').value.trim(), hmo: $('#npHmo').value, insurance: '', notes: '', visits: [] });
+    save(); renderPatients(); toast('המטופל נוסף');
+  });
+}
+function openPatient(id){ openPatientId = id; show('patients'); }
+function renderPatientCard(el, p){
+  const s = seriesInfo(p);
+  const next = DATA.appointments.filter(a => a.patientId === p.id && a.date >= T).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  el.innerHTML = `
+    <button class="ghost back" id="backBtn">→ חזרה לרשימה</button>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">${esc(p.name)}</h3><button class="primary" id="newVisit">🎙 ביקור חדש</button></div>
+      <div class="muted" style="margin-top:6px">${esc(p.phone)} · ${esc(p.hmo)}${p.insurance ? ' · ' + esc(p.insurance) : ''}</div>
+      ${p.notes ? `<div class="note">⚠️ ${esc(p.notes)}</div>` : ''}
+      <label class="lbl">סדרת טיפולים</label>
+      <div class="series">${Array.from({ length: s.total }, (_, i) => `<span class="${i < s.done ? 'done' : ''}">${i + 1}</span>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h3>תורים קרובים</h3>
+      ${next.map(a => `<div class="list-item"><div>${dayName(a.date)} ${fmt(a.date)} · ${a.time}</div><span class="pill">${esc(a.type)}</span></div>`).join('') || '<div class="muted">אין תורים עתידיים</div>'}
+    </div>
+    <div class="card">
+      <h3>היסטוריית ביקורים</h3>
+      ${p.visits.slice().sort((a, b) => b.date.localeCompare(a.date)).map(v => `
+        <div class="visit">
+          <div class="head"><span>${fmt(v.date)} · ${esc(v.type)}</span>${v.diagnosis ? `<span class="pill">${esc(v.diagnosis)}</span>` : ''}</div>
+          ${v.complaint ? `<div class="sec"><b>תלונות:</b> ${esc(v.complaint)}</div>` : ''}
+          ${v.findings ? `<div class="sec"><b>ממצאים:</b> ${esc(v.findings)}</div>` : ''}
+          ${v.recs ? `<div class="sec"><b>המלצות:</b> ${esc(v.recs)}</div>` : ''}
+          ${v.rx && v.rx.length ? `<div class="sec"><b>מרשמים:</b> ${esc(v.rx.join(' · '))}</div>` : ''}
+        </div>`).join('') || '<div class="muted">אין ביקורים עדיין</div>'}
+    </div>`;
+  $('#backBtn').addEventListener('click', () => { openPatientId = null; renderPatients(); });
+  $('#newVisit').addEventListener('click', () => openVisit(p.id));
+}
+
+// ================== ביקור עם "עוזר AI" ==================
+// כללי זיהוי פשוטים (במוצר האמיתי: מודל שפה)
+const SYMPTOMS = ['כאב', 'כואב', 'יובש', 'יבש', 'צריבה', 'שורף', 'גרד', 'מגרד', 'אדמומיות', 'אדום', 'מדמיע', 'טשטוש', 'מטושטש', 'עייפות', 'רגישות לאור', 'הפרשה', 'נפיחות', 'סחרחורת', 'כבדות', 'חול בעיניים', 'ראייה'];
+const DURATION_RE = /(מזה|כבר|בערך|לפני|כ[-־]?)?\s*(\d+|שבוע|שבועיים|חודש|חודשיים|שנה|שנתיים|כמה)\s*(ימים|שבועות|חודשים|שנים|שבוע|חודש|שנה)?/;
+const BACKGROUND = ['לוקח', 'לוקחת', 'תרופה', 'תרופות', 'ניתוח', 'סוכרת', 'לחץ דם', 'אלרגי', 'רגישות ל', 'עדשות מגע', 'מחשב', 'מסך', 'הריון'];
+const REC_WORDS = ['רושם', 'רושמת', 'להמשיך', 'להתחיל', 'לקחת', 'לטפטף', 'טיפות', 'משחה', 'כדור', 'כדורים', 'פעמים ביום', 'לפני השינה', 'להפסיק', 'לחזור', 'ביקורת', 'בעוד', 'הפניה', 'לבצע', 'בדיקה', 'טיפול', 'קומפרסים', 'חם', 'לנקות', 'הפסקות', 'להימנע'];
+// "פורמולריום" לדוגמה - בפועל כל רופא מגדיר את הרשימה שלו
+const FORMULARY = [
+  { keys: ['דתאמיצין', 'dethamycin'], name: 'דתאמיצין טיפות עיניים', dose: 'טיפה 3 פעמים ביום ל-7 ימים' },
+  { keys: ['דמעות מלאכותיות', 'דמעות'], name: 'דמעות מלאכותיות', dose: 'טיפה 4 פעמים ביום' },
+  { keys: ['משחה', 'ג׳ל', "ג'ל", 'לפני השינה'], name: 'משחת לחות לעיניים', dose: 'פס דק לפני השינה' },
+  { keys: ['דוקסיצילין', 'אנטיביוטיקה', 'כדורים'], name: 'דוקסיצילין 100 מ״ג', dose: 'כדור פעם ביום ל-6 שבועות' },
+  { keys: ['אזיתרומיצין', 'אזיטרומיצין'], name: 'אזיתרומיצין טיפות', dose: 'טיפה פעמיים ביום ל-2 ימים, ואז פעם ביום' }
+];
+const SAMPLE_PATIENT = 'אני סובלת מיובש וצריבה בשתי העיניים כבר בערך שנה. זה מחמיר בערב ואחרי עבודה מול המחשב. לפעמים יש גם טשטוש שמשתפר כשאני ממצמצת. אני לא לוקחת תרופות קבועות. ניסיתי דמעות מלאכותיות מהבית מרקחת וזה עוזר רק קצת.';
+const SAMPLE_DOCTOR = 'רואים חסימה של בלוטות המייבום, זה מתאים לעין יבשה מסוג MGD. נעשה היום טיפול ראשון בסדרה. להמשיך דמעות מלאכותיות ארבע פעמים ביום. להוסיף משחה לפני השינה. קומפרסים חמים פעמיים ביום. אני רושם גם דתאמיצין לשבוע. ביקורת וטיפול שני בעוד שלושה שבועות.';
+
+function splitSentences(text){ return text.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 2); }
+function summarizeComplaints(text){
+  const sents = splitSentences(text);
+  const sym = []; SYMPTOMS.forEach(w => { if (text.includes(w) && !sym.some(x => x.includes(w) || w.includes(x))) sym.push(w); });
+  const main = sents.find(s => SYMPTOMS.some(w => s.includes(w))) || sents[0] || '';
+  const durS = sents.find(s => DURATION_RE.test(s) && /(ימים|שבוע|חודש|שנה|שנים)/.test(s));
+  const dur = durS ? (durS.match(/(כבר|מזה|בערך|כ)?\s*[^\s]*\s*(ימים|שבועות|חודשים|שנים|שבוע|חודש|שנה|שבועיים|חודשיים|שנתיים)/) || [''])[0].trim() : '';
+  const worse = sents.filter(s => /(מחמיר|גרוע|משתפר|עוזר)/.test(s) && s !== main);
+  const bg = sents.filter(s => BACKGROUND.some(w => s.includes(w)) && s !== main && !worse.includes(s));
+  const lines = [];
+  lines.push('תלונה עיקרית: ' + main);
+  if (dur) lines.push('משך: ' + dur);
+  if (sym.length) lines.push('תסמינים: ' + sym.join(', '));
+  if (worse.length) lines.push('מה מחמיר / משפר: ' + worse.join('; '));
+  if (bg.length) lines.push('רקע: ' + bg.join('; '));
+  return lines.join('\n');
+}
+function summarizeRecs(text){
+  const sents = splitSentences(text);
+  const diag = sents.find(s => /(מתאים ל|אבחנה|זה |רואים)/.test(s)) || '';
+  const recs = sents.filter(s => REC_WORDS.some(w => s.includes(w)) && s !== diag);
+  const follow = sents.find(s => /(ביקורת|בעוד|לחזור)/.test(s)) || '';
+  return { diag, recs, follow };
+}
+function suggestRx(text){
+  const found = [];
+  FORMULARY.forEach(f => { if (f.keys.some(k => text.includes(k))) found.push(f); });
+  return found;
+}
+
+// --- הקלטה (Web Speech API, עברית) ---
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+function stopAllRec(){ if (activeRec) { try { activeRec.r.stop(); } catch(e){} activeRec = null; } }
+function startRec(targetTextarea, liveEl, btn, onStop){
+  if (!SR) { toast('הדפדפן לא תומך בהקלטה. נסו Chrome, או לחצו "טקסט לדוגמה"'); return; }
+  stopAllRec();
+  const r = new SR(); r.lang = 'he-IL'; r.continuous = true; r.interimResults = true;
+  let finalText = targetTextarea.value ? targetTextarea.value + ' ' : '';
+  r.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalText += t + '. '; else interim += t;
+    }
+    targetTextarea.value = finalText.trim();
+    liveEl.innerHTML = '<span class="recdot"></span>' + esc(finalText) + '<span class="interim">' + esc(interim) + '</span>';
+  };
+  r.onerror = ev => { toast('שגיאת הקלטה: ' + ev.error); };
+  r.onend = () => { if (activeRec && activeRec.r === r) { activeRec = null; btn.textContent = btn.dataset.label; btn.classList.remove('rec'); liveEl.classList.add('hidden'); onStop && onStop(); } };
+  r.start();
+  activeRec = { r };
+  btn.dataset.label = btn.dataset.label || btn.textContent;
+  btn.textContent = '⏹ עצירה';
+  btn.classList.add('rec');
+  liveEl.classList.remove('hidden');
+  liveEl.innerHTML = '<span class="recdot"></span><span class="interim">מקשיב...</span>';
+}
+
+function openVisit(patientId, apptId){
+  const p = P(patientId);
+  const appt = apptId ? DATA.appointments.find(a => a.id === apptId) : null;
+  const s = seriesInfo(p);
+  const el = $('#view-visit');
+  el.innerHTML = `
+    <button class="ghost back" id="vBack">→ חזרה</button>
+    <div class="card">
+      <h3 style="margin:0">ביקור · ${esc(p.name)}</h3>
+      <div class="muted">${dayName(T)} ${fmt(T)} · ${esc(p.hmo)}${appt ? ' · ' + esc(appt.type) + (appt.type === 'טיפול' ? ' ' + (s.done + 1) + ' מתוך ' + s.total : '') : ''}</div>
+      ${p.notes ? `<div class="note">⚠️ ${esc(p.notes)}</div>` : ''}
+      <div class="note">🔒 לפני הקלטה יש לבקש את הסכמת המטופל. ההקלטה לא נשמרת, רק הטקסט שהרופא מאשר.</div>
+    </div>
+
+    <div class="card scribe">
+      <h3>1. תלונות המטופל</h3>
+      <div class="row">
+        <button class="primary" id="recC">🎙 הקשבה למטופל</button>
+        <button id="sampleC">טקסט לדוגמה</button>
+      </div>
+      <div class="live hidden" id="liveC" style="margin-top:8px"></div>
+      <label class="lbl">תמלול (אפשר לערוך)</label>
+      <textarea id="txC" placeholder="התמלול יופיע כאן..."></textarea>
+      <button class="green" id="sumC" style="margin-top:8px">✨ סיכום התלונות</button>
+      <div id="outC"></div>
+    </div>
+
+    <div class="card">
+      <h3>2. ממצאים בבדיקה</h3>
+      <textarea id="findings" placeholder="ממצאים (הרופא רושם או מכתיב)"></textarea>
+      <label class="lbl">אבחנה</label>
+      <input id="diag" placeholder="אבחנה">
+    </div>
+
+    <div class="card scribe">
+      <h3>3. ההמלצות של הרופא</h3>
+      <div class="row">
+        <button class="primary" id="recR">🎙 הקשבה להמלצות</button>
+        <button id="sampleR">טקסט לדוגמה</button>
+      </div>
+      <div class="live hidden" id="liveR" style="margin-top:8px"></div>
+      <label class="lbl">תמלול (אפשר לערוך)</label>
+      <textarea id="txR" placeholder="הרופא מסביר למטופל מה עושים..."></textarea>
+      <button class="green" id="sumR" style="margin-top:8px">✨ סיכום ההמלצות</button>
+      <div id="outR"></div>
+    </div>
+
+    <div class="card">
+      <h3>4. מרשמים</h3>
+      <div class="muted">ההצעות מבוססות על ההמלצות. הרופא בוחר, משנה או מוותר. המרשם עצמו מופק במערכת המרשמים של הרופא.</div>
+      <div id="rxBox" style="margin-top:8px"><div class="muted">סכמו את ההמלצות כדי לקבל הצעות</div></div>
+      <label class="lbl">מרשם ידני (אפשר להוסיף כמה, שורה לכל מרשם)</label>
+      <textarea id="rxManual" style="min-height:56px" placeholder="שם התרופה - מינון"></textarea>
+    </div>
+
+    <div class="card">
+      <button class="primary" id="saveVisit" style="width:100%;padding:12px">💾 שמירת הביקור</button>
+      <div id="afterSave"></div>
+    </div>`;
+  show('visit');
+
+  $('#vBack').addEventListener('click', () => { stopAllRec(); show(apptId ? 'today' : 'patients'); });
+  $('#recC').addEventListener('click', () => { if (activeRec) { stopAllRec(); return; } startRec($('#txC'), $('#liveC'), $('#recC')); });
+  $('#recR').addEventListener('click', () => { if (activeRec) { stopAllRec(); return; } startRec($('#txR'), $('#liveR'), $('#recR')); });
+  $('#sampleC').addEventListener('click', () => { $('#txC').value = SAMPLE_PATIENT; });
+  $('#sampleR').addEventListener('click', () => { $('#txR').value = SAMPLE_DOCTOR; });
+
+  $('#sumC').addEventListener('click', () => {
+    stopAllRec();
+    const t = $('#txC').value.trim(); if (!t) { toast('אין עדיין טקסט'); return; }
+    $('#outC').innerHTML = `<div class="summary-box"><label class="lbl" style="margin-top:0">סיכום לאישור הרופא (אפשר לערוך)</label><textarea id="complaintSum" style="min-height:110px">${esc(summarizeComplaints(t))}</textarea></div>`;
+  });
+  $('#sumR').addEventListener('click', () => {
+    stopAllRec();
+    const t = $('#txR').value.trim(); if (!t) { toast('אין עדיין טקסט'); return; }
+    const r = summarizeRecs(t);
+    if (r.diag && !$('#diag').value) $('#diag').value = r.diag;
+    $('#outR').innerHTML = `<div class="summary-box"><label class="lbl" style="margin-top:0">המלצות לאישור הרופא (אפשר לערוך)</label><textarea id="recsSum" style="min-height:120px">${esc(r.recs.map(x => '• ' + x).join('\n'))}</textarea>
+      ${r.follow ? `<div class="row" style="margin-top:8px"><span class="muted">זוהה ביקור המשך:</span> <b>${esc(r.follow)}</b> <button id="bookFollow">קביעת תור</button></div>` : ''}</div>`;
+    const rx = suggestRx(t);
+    $('#rxBox').innerHTML = rx.length ? rx.map((f, i) => `
+      <div class="rx-option">
+        <input type="checkbox" id="rx${i}" checked>
+        <div style="flex:1"><label for="rx${i}"><b>${esc(f.name)}</b></label>
+          <input class="dose" id="rxd${i}" value="${esc(f.dose)}"></div>
+      </div>`).join('') + '<button id="rxNone" class="ghost">ויתור על ההצעות, אזין ידנית</button>'
+      : '<div class="muted">לא זוהו תרופות מהרשימה. אפשר להזין ידנית.</div>';
+    const none = $('#rxNone'); if (none) none.addEventListener('click', () => { $('#rxBox').innerHTML = '<div class="muted">ההצעות בוטלו</div>'; $('#rxManual').focus(); });
+    const bf = $('#bookFollow'); if (bf) bf.addEventListener('click', () => {
+      const m = r.follow.match(/(\d+|שבוע|שבועיים|שלושה|ארבעה|חודש)\s*(שבועות|שבוע|חודשים|חודש)?/);
+      const words = { 'שבוע': 1, 'שבועיים': 2, 'שלושה': 3, 'ארבעה': 4, 'חודש': 4 };
+      let weeks = 3; if (m) weeks = isNaN(+m[1]) ? (words[m[1]] || 3) : +m[1];
+      if (m && /חודש/.test(m[2] || m[1]) && !isNaN(+m[1])) weeks = +m[1] * 4;
+      const d = iso(addDays(TODAY, weeks * 7));
+      DATA.appointments.push({ id: uid(), patientId: p.id, date: d, time: '10:00', type: 'טיפול', price: 950, paid: false });
+      save(); bf.disabled = true; bf.textContent = 'נקבע ל-' + fmt(d); toast('נקבע תור המשך ל' + dayName(d) + ' ' + fmt(d));
+    });
+  });
+
+  $('#saveVisit').addEventListener('click', () => {
+    stopAllRec();
+    const rx = [];
+    document.querySelectorAll('#rxBox .rx-option').forEach((o, i) => { if ($('#rx' + i).checked) rx.push(o.querySelector('b').textContent + ' - ' + $('#rxd' + i).value); });
+    $('#rxManual').value.split('\n').map(x => x.trim()).filter(Boolean).forEach(x => rx.push(x));
+    const complaint = ($('#complaintSum') ? $('#complaintSum').value : $('#txC').value).trim();
+    const recs = ($('#recsSum') ? $('#recsSum').value : $('#txR').value).trim();
+    if (!complaint && !recs && !$('#findings').value.trim()) { toast('הביקור ריק'); return; }
+    const v = { id: uid(), date: T, type: appt ? appt.type : 'בדיקה', complaint, findings: $('#findings').value.trim(), diagnosis: $('#diag').value.trim(), recs, rx };
+    p.visits.push(v); save();
+    const first = p.name.split(' ')[0];
+    const msg = 'שלום ' + first + ',\nסיכום הביקור מהיום:\n' + (v.diagnosis ? 'אבחנה: ' + v.diagnosis + '\n' : '') + (recs ? 'המלצות:\n' + recs + '\n' : '') + (rx.length ? 'מרשמים: ' + rx.join(', ') + '\n' : '') + 'לשאלות אפשר לפנות בוואטסאפ.\n' + DATA.settings.clinicName;
+    $('#afterSave').innerHTML = `<div class="summary-box" style="margin-top:10px">✅ הביקור נשמר בתיק</div>
+      <label class="lbl">סיכום למטופל (מוכן לשליחה)</label><div class="wa">${esc(msg)}</div>
+      <div class="row" style="margin-top:8px"><button class="green" id="sendSum">שליחה בוואטסאפ</button><button id="toCard">לתיק המטופל</button></div>`;
+    $('#sendSum').addEventListener('click', () => openWhatsApp(p.phone, msg));
+    $('#toCard').addEventListener('click', () => openPatient(p.id));
+    toast('הביקור נשמר');
+  });
+}
+
+// ================== יומן מאוחד ==================
+function toMin(t){ const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function renderCalendar(){
+  const el = $('#view-calendar');
+  const days = Array.from({ length: 7 }, (_, i) => iso(addDays(TODAY, i)));
+  let html = `<h2>יומן מאוחד · 7 ימים</h2>
+    <div class="card legend"><span><i style="background:var(--blue)"></i>קליניקה פרטית</span><span><i style="background:var(--green)"></i>קופת חולים</span><span><i style="background:var(--purple)"></i>בית חולים</span>
+    <div class="note">ממערכות הקופה ובית החולים מגיעים רק זמנים ומקום, בלי פרטי מטופלים (דרך יומן Google). תור פרטי שמתנגש במשמרת מסומן באדום.</div></div>`;
+  days.forEach(d => {
+    const ext = DATA.external.filter(e => e.date === d).map(e => ({ kind: e.source, start: e.from, end: e.to, title: e.label, sub: 'תפוס' }));
+    const cl = DATA.appointments.filter(a => a.date === d).map(a => {
+      const p = P(a.patientId); const end = toMin(a.time) + 30;
+      const conflict = ext.some(e => toMin(a.time) < toMin(e.end) && end > toMin(e.start));
+      return { kind: 'clinic', start: a.time, end: pad(Math.floor(end / 60)) + ':' + pad(end % 60), title: p.name, sub: a.type, conflict, pid: p.id };
+    });
+    const all = ext.concat(cl).sort((a, b) => a.start.localeCompare(b.start));
+    html += `<div class="day-head">${dayName(d)} · ${fmt(d)}${d === T ? ' · היום' : ''}</div>`;
+    html += all.length ? all.map(x => `<div class="ev ${x.kind === 'kupa' ? 'kupa' : x.kind === 'hosp' ? 'hosp' : 'clinic'} ${x.conflict ? 'conflict' : ''} ${x.pid ? 'clickable' : ''}" ${x.pid ? `data-p="${x.pid}"` : ''}>
+        <div class="time">${x.start}-${x.end}</div><div><div class="name">${esc(x.title)}</div><div class="muted">${esc(x.sub)}${x.conflict ? ' · ⚠️ מתנגש במשמרת' : ''}</div></div></div>`).join('')
+      : '<div class="muted" style="padding:0 6px">פנוי</div>';
+  });
+  html += `<div class="card" style="margin-top:14px"><h3>הוספת משמרת ממקום עבודה אחר (לדוגמה)</h3>
+    <div class="row"><select id="exSrc" style="flex:1"><option value="kupa">קופת חולים</option><option value="hosp">בית חולים</option></select><input type="date" id="exDate" style="flex:1"></div>
+    <div class="row" style="margin-top:8px"><input type="time" id="exFrom" style="flex:1"><input type="time" id="exTo" style="flex:1"><button class="primary" id="exAdd">הוספה</button></div>
+    <div class="note">במוצר האמיתי זה מגיע אוטומטית מסנכרון היומן, בלי להקליד.</div></div>`;
+  el.innerHTML = html;
+  el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => openPatient(x.dataset.p)));
+  $('#exAdd').addEventListener('click', () => {
+    const src = $('#exSrc').value, date = $('#exDate').value, from = $('#exFrom').value, to = $('#exTo').value;
+    if (!date || !from || !to) { toast('חסר תאריך או שעות'); return; }
+    DATA.external.push({ id: uid(), source: src, label: src === 'kupa' ? 'מרפאת קופה' : 'בית חולים', date, from, to });
+    save(); renderCalendar(); toast('המשמרת נוספה');
+  });
+}
+
+// ================== הגדרות ==================
+function renderSettings(){
+  const el = $('#view-settings'); const st = DATA.settings;
+  el.innerHTML = `
+    <h2>הגדרות</h2>
+    <div class="card">
+      <h3>💬 בקשת שינוי באפליקציה</h3>
+      <div class="muted">כותבים בעברית מה רוצים לשנות. ה-AI מגדיר את השינוי, הרופא רואה תצוגה מקדימה ומאשר.</div>
+      <textarea id="reqText" style="margin-top:8px" placeholder='לדוגמה: "להוסיף לכל ביקור שדה לחץ תוך עיני", "לשלוח למטופל סיכום אוטומטית אחרי כל ביקור"'></textarea>
+      <button class="primary" id="reqAdd" style="margin-top:8px">שליחת בקשה</button>
+      <div style="margin-top:10px">${DATA.requests.slice().reverse().map(r => `<div class="list-item"><div>${esc(r.text)}</div><span class="pill ${r.status === 'בוצע' ? 'green' : 'orange'}">${esc(r.status)}</span></div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h3>צ׳קליסט יום מרפאה</h3>
+      <label class="lbl">לפני המרפאה (שורה לכל משימה)</label>
+      <textarea id="tBefore">${esc(st.beforeTemplate.join('\n'))}</textarea>
+      <label class="lbl">אחרי המרפאה</label>
+      <textarea id="tAfter">${esc(st.afterTemplate.join('\n'))}</textarea>
+      <button class="primary" id="tSave" style="margin-top:8px">שמירה</button>
+      <div class="note">השינוי חל על ימי מרפאה חדשים.</div>
+    </div>
+    <div class="card">
+      <h3>פרטי הקליניקה</h3>
+      <label class="lbl">שם</label><input id="sName" value="${esc(st.clinicName)}">
+      <label class="lbl">תחום</label><input id="sSpec" value="${esc(st.specialty)}">
+      <label class="lbl">מספר טיפולים בסדרה</label><input id="sSeries" type="number" min="1" max="12" value="${st.seriesLength}">
+      <label class="lbl">לינק תשלום</label><input id="sPay" value="${esc(st.payLink)}">
+      <button class="primary" id="sSave" style="margin-top:10px">שמירה</button>
+    </div>
+    <div class="card">
+      <h3>חיבורים (בגרסה האמיתית)</h3>
+      <div class="list-item"><div>יומן Google</div><span class="pill green">מחובר</span></div>
+      <div class="list-item"><div>וואטסאפ עסקי</div><span class="pill gray">לא מחובר</span></div>
+      <div class="list-item"><div>סליקה (Grow)</div><span class="pill gray">לא מחובר</span></div>
+      <div class="list-item"><div>חשבוניות (מורנינג)</div><span class="pill gray">לא מחובר</span></div>
+    </div>
+    <div class="card">
+      <button id="reset">איפוס נתוני הדמו</button>
+    </div>`;
+  $('#reqAdd').addEventListener('click', () => {
+    const t = $('#reqText').value.trim(); if (!t) return;
+    DATA.requests.push({ id: uid(), text: t, status: 'בטיפול' }); save(); renderSettings(); toast('הבקשה נשלחה');
+  });
+  $('#tSave').addEventListener('click', () => {
+    st.beforeTemplate = $('#tBefore').value.split('\n').map(x => x.trim()).filter(Boolean);
+    st.afterTemplate = $('#tAfter').value.split('\n').map(x => x.trim()).filter(Boolean);
+    save(); toast('נשמר');
+  });
+  $('#sSave').addEventListener('click', () => {
+    st.clinicName = $('#sName').value.trim() || st.clinicName; st.specialty = $('#sSpec').value.trim();
+    st.seriesLength = Math.max(1, Math.min(12, +$('#sSeries').value || 3)); st.payLink = $('#sPay').value.trim();
+    document.querySelector('header .brand').firstChild.textContent = st.clinicName + ' ';
+    save(); toast('נשמר');
+  });
+  $('#reset').addEventListener('click', () => { if (!confirm('לאפס את כל נתוני הדמו?')) return; DATA = seed(); save(); openPatientId = null; show('today'); toast('אופס'); });
+}
+
+document.querySelector('header .brand').firstChild.textContent = DATA.settings.clinicName + ' ';
+show('today');
+</script>
+</body>
+</html>
